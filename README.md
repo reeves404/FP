@@ -2,6 +2,7 @@
 
 ## Overview
 My project will analyze paired-end 16S rRNA sequencing data from hydroponic water-source samples from reverse osmosis water, well and more. The goal is to characterize bacterial communities within these sources and compare composition among sources. The dataset I was provided is 2.8 gb, 236 fastq files being 118 paired IDs. Each sample has a r1 and r2 and the data is already stored at OSC. This data comes from unanalyzed data from a previous masters student of Dr. Benitez Ponce. 
+
 ### Links and Documentation
 [ampliseq 3.1.0](https://nf-co.re/ampliseq/3.1.0)
 

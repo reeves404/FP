@@ -3,7 +3,7 @@ set -euo pipefail
 
 # variables
 nextflow_profile="apptainer"
-input_dir="../samplesheet.tsv"
+samplesheet="../samplesheet.tsv"
 FW_primer="TGGAGAGTTTGATCCTGGCTCAG"
 RV_primer="GGTTACCTTGTTACGACTT"
 outdir="../../results"
@@ -11,8 +11,36 @@ outdir="../../results"
 # apptainer_cache='/fs/ess/PAS3493/share/nxf-containers'
 apptainer_cache='./'
 
-# setup nextflow
-./nextflow_setup.sh ${apptainer_cache}
+# constant variables
+apptainer_cache="$1"
 
-# run ampliseq pipeline
-./pipeline.sh ${nextflow_profile} ${input_dir} ${FW_primer} ${RV_primer} ${outdir}
+# function to setup nextflow
+setup_nextflow() {
+    # make directory for nextflow output and logs
+    mkdir -p nextflow_logs
+
+    # go into nextflow logs directory
+    cd nextflow_logs
+
+    # load nextflow module 
+    module load nextflow/26.10.2
+
+    # create nextflow config file
+    touch nextflow.config
+
+    # add apptainer cache path to nextflow config file
+    echo "apptainer.cacheDir = '$apptainer_cache'" >> nextflow.config
+}
+
+run_nextflow() {
+    # pull and run ampliseq from nextflow
+    nextflow run nf-core/ampliseq \
+    -profile "$nextflow_profile" \
+    --input "$samplesheet" \
+    --primer_fwd "$FW_primer" \
+    --primer_rev "$RV_primer" \
+    --outdir "$outdir" 
+}
+
+setup_nextflow
+run_nextflow
