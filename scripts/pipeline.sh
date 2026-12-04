@@ -3,16 +3,13 @@ set -euo pipefail
 
 # variables
 nextflow_profile="apptainer"
-samplesheet="../samplesheet.tsv"
+samplesheet="/fs/ess/PAS3493/people/reeves404/FP/metadata/samplesheet.tsv"
 FW_primer="TGGAGAGTTTGATCCTGGCTCAG"
 RV_primer="GGTTACCTTGTTACGACTT"
-outdir="../../results"
+outdir="/fs/ess/PAS3493/people/reeves404/FP/results"
 
 # apptainer_cache='/fs/ess/PAS3493/share/nxf-containers'
-apptainer_cache='./'
-
-# constant variables
-apptainer_cache="$1"
+apptainer_cache='/fs/ess/PAS3493/people/reeves404/FP/scripts/nextflow_logs'
 
 # function to setup nextflow
 setup_nextflow() {
