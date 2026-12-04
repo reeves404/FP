@@ -1,2 +1,4 @@
 results/*
 scripts/nextflow_logs/*
+data/*
+*.out

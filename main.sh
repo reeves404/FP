@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # variables
-samplesheet_input="/fs/ess/PAS1548/FGG_GH_experiments/Demultiplexed_GHexp/16S/16S_Watersources"
+samplesheet_input="/fs/ess/PAS3493/people/reeves404/FP/data/16S_Watersources"
 ss_output_dir="/fs/ess/PAS3493/people/reeves404/FP/metadata"
 ss_output_filename="samplesheet.tsv"
 

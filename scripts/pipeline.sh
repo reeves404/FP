@@ -27,6 +27,9 @@ setup_nextflow() {
 
     # add apptainer cache path to nextflow config file
     echo "apptainer.cacheDir = '$nextflow_dir'" >> nextflow.config
+
+    # configure nextflow to run jobs with slurm
+    echo "process.executor = 'slurm'" >> nextflow.config
 }
 
 run_nextflow() {
