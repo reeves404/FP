@@ -9,15 +9,15 @@ RV_primer="GGTTACCTTGTTACGACTT"
 outdir="/fs/ess/PAS3493/people/reeves404/FP/results"
 
 # apptainer_cache='/fs/ess/PAS3493/share/nxf-containers'
-apptainer_cache='/fs/ess/PAS3493/people/reeves404/FP/scripts/nextflow_logs'
+nextflow_dir='/fs/ess/PAS3493/people/reeves404/FP/scripts/nextflow_logs'
 
 # function to setup nextflow
 setup_nextflow() {
     # make directory for nextflow output and logs
-    mkdir -p nextflow_logs
+    mkdir -p $nextflow_dir
 
     # go into nextflow logs directory
-    cd nextflow_logs
+    cd $nextflow_dir
 
     # load nextflow module 
     module load nextflow/26.10.2
@@ -26,12 +26,13 @@ setup_nextflow() {
     touch nextflow.config
 
     # add apptainer cache path to nextflow config file
-    echo "apptainer.cacheDir = '$apptainer_cache'" >> nextflow.config
+    echo "apptainer.cacheDir = '$nextflow_dir'" >> nextflow.config
 }
 
 run_nextflow() {
     # pull and run ampliseq from nextflow
     nextflow run nf-core/ampliseq \
+    -r 3.1.0 \
     -profile "$nextflow_profile" \
     --input "$samplesheet" \
     --primer_fwd "$FW_primer" \

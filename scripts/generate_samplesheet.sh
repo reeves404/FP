@@ -3,8 +3,8 @@ set -euo pipefail
 #used AI to help with this script
 
 # Arguments
-input_dir="$(realpath '/fs/ess/PAS1548/FGG_GH_experiments/Demultiplexed_GHexp/16S/16S_Watersources')"
-samplesheet="${samplesheet.tsv}"
+input_dir="$1"
+samplesheet="$2"
 
 shopt -s nullglob
 
