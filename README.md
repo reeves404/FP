@@ -23,19 +23,16 @@ FP/
 ├── scripts/
 │   ├── nextflow_logs/
 │   ├── generate_samplesheet.sh
-│   ├── main.sh
-│   ├── nextflow_setup.sh
 │   ├── pipeline.sh
-│   └── samplesheet.tsv
+│   ├── samplesheet.tsv
+│   └── protocol.md
 └── README.md
 ```
 
 | File | Description |
 |---|---|
-| `main.sh` | entry point and variables |
-| `nextflow_setup.sh` | Install and configure nextflow |
 | `generate_samplesheet.sh` | creates sample sheet from specified data directory |
-| `pipeline.sh` | Executes nf-core/ampliseq |
+| `pipeline.sh` | Setup and Execute nf-core/ampliseq |
 | `samplesheet.tsv` | Displays sample id and associated reads |
 | `nextflow_logs/` | Stores nextflow generated files |
 | `results/` | Stores generated analysis results |
