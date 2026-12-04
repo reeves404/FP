@@ -16,16 +16,19 @@ My project will analyze paired-end 16S rRNA sequencing data from hydroponic wate
 
 ```text
 FP/
+├── data
 ├── doc
 │   └── proposal.md
-├── .gitignore
+├── metadata
+│   └──samplesheet.tsv
 ├── results/
 ├── scripts/
 │   ├── nextflow_logs/
 │   ├── generate_samplesheet.sh
 │   ├── pipeline.sh
-│   ├── samplesheet.tsv
-│   └── protocol.md
+├── .gitignore
+├── main.sh
+├── protocol.md
 └── README.md
 ```
 
@@ -36,6 +39,9 @@ FP/
 | `samplesheet.tsv` | Displays sample id and associated reads |
 | `nextflow_logs/` | Stores nextflow generated files |
 | `results/` | Stores generated analysis results |
+| `data/` | Stores input data |
+| `metadata/` | Stores sample sheet |
+| `main.sh` | Main logic flow |
 
 ## Workflow
 
