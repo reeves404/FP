@@ -2,9 +2,11 @@
 set -euo pipefail
 #used AI to help with this script
 
-# Arguments
-input_dir="$1"
-samplesheet="$2"
+# variables
+input_dir="${1:-/fs/ess/PAS3493/people/reeves404/FP/data/16S_Watersources}"
+ss_output_dir="/fs/ess/PAS3493/people/reeves404/FP/metadata"
+ss_output_filename="samplesheet.tsv"
+samplesheet="${2:-$ss_output_dir/$ss_output_filename}"
 
 shopt -s nullglob
 

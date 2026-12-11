@@ -1,15 +1,23 @@
 #!/bin/bash
 set -euo pipefail
 
+#SBATCH: --account=PAS3493
+#SBATCH: --mail-type=END,FAIL
+#SBATCH: --output=pipeline-%j.out
+#SBATCH: --time=24:00:00
+#SBATCH: --mem=16G
+#SBATCH: --cpus-per-task=4
+
 # variables
-nextflow_profile="apptainer"
-samplesheet="/fs/ess/PAS3493/people/reeves404/FP/metadata/samplesheet.tsv"
-FW_primer="TGGAGAGTTTGATCCTGGCTCAG"
-RV_primer="GGTTACCTTGTTACGACTT"
-outdir="/fs/ess/PAS3493/people/reeves404/FP/results"
+nextflow_profile="${1:-apptainer}"
+sbatch_account="${2:---account=PAS3493}"
+samplesheet="${3:-/fs/ess/PAS3493/people/reeves404/FP/metadata/samplesheet.tsv}"
+FW_primer="${4:-GTGYCAGCMGCCGCGGTAA}"
+RV_primer="${5:-GGACTACNVGGGTWTCTAAT}"
+outdir="${6:-/fs/ess/PAS3493/people/reeves404/FP/results}"
 
 # apptainer_cache='/fs/ess/PAS3493/share/nxf-containers'
-nextflow_dir='/fs/ess/PAS3493/people/reeves404/FP/scripts/nextflow_logs'
+nextflow_dir='/fs/ess/PAS3493/people/reeves404/FP/nextflow_logs'
 
 # function to setup nextflow
 setup_nextflow() {
@@ -26,10 +34,13 @@ setup_nextflow() {
     touch nextflow.config
 
     # add apptainer cache path to nextflow config file
-    echo "apptainer.cacheDir = '$nextflow_dir'" >> nextflow.config
+    echo "apptainer.cacheDir = '$nextflow_dir'" > nextflow.config
 
     # configure nextflow to run jobs with slurm
-    echo "process.executor = 'slurm'" >> nextflow.config
+    echo "process.executor = 'slurm'" > nextflow.config
+    
+    # configure nextflow to use the specified sbatch account
+    echo "process.clusterOptions = '$sbatch_account'" >> nextflow.config
 }
 
 run_nextflow() {

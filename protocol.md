@@ -1,9 +1,28 @@
 # Protocol
-- Step 1: Generate samplesheet as input for nextflow
+## Step one: Generate sample sheet for input data
+- *input_dir*: input directory can optionally be passed as an argument in the command line 
+the default input directory if not specified is `/fs/ess/PAS3493/people/reeves404/FP/data/16S_Watersources` (defined in *generate_samplesheet.sh*)
+- *samplesheet*: output directory can optionally be passed as an argument in the command line 
+the default output directory if not specified is `/fs/ess/PAS3493/people/reeves404/FP/metadata/samplesheet.tsv` (defined in *generate_samplesheet.sh*)
+
 ```bash
-sbatch --account=PAS3493 ./scripts/generate_samplesheet.sh $samplesheet_input $ss_output_dir/$ss_output_filename
+bash generate_samplesheet.sh $input_dir $samplesheet
 ```
-- Step 2: Run nextflow pipeline with SBATCH
+or
 ```bash
-sbatch --account=PAS3493 ./scripts/pipeline.sh
+bash generate_samplesheet.sh 
 ```
+## Step two: Run nextflow/ampliseq pipeline
+- *nextflow_profile*: nextflow profile can optionally be passed as an argument in the command line 
+the default nextflow profile if not specified is `apptainer` (defined in *pipeline.sh*)
+- *sbatch_account*: sbatch account can optionally be passed as an argument in the command line 
+the default sbatch account if not specified is `--account=PAS3493` (defined in *pipeline.sh*)
+- *samplesheet*: samplesheet can optionally be passed as an argument in the command line 
+the default samplesheet if not specified is `/fs/ess/PAS3493/people/reeves404/FP/metadata/samplesheet.tsv` (defined in *pipeline.sh*)
+- *FW_primer*: forward primer can optionally be passed as an argument in the command line 
+the default forward primer if not specified is `GTGYCAGCMGCCGCGGTAA` (defined in *pipeline.sh*)
+- *RV_primer*: reverse primer can optionally be passed as an argument in the command line 
+the default reverse primer if not specified is `GGACTACNVGGGTWTCTAAT` (defined in *pipeline.sh*)
+- *outdir*: output directory can optionally be passed as an argument in the command line 
+the default output directory if not specified is `/fs/ess/PAS3493/people/reeves404/FP/results` (defined in *pipeline.sh*)
+
