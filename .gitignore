@@ -1,4 +1,4 @@
 results/*
-scripts/nextflow_logs/*
+nextflow_logs/*
 data/*
 *.out

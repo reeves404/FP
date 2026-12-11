@@ -1,12 +1,14 @@
 #!/bin/bash
 set -euo pipefail
 
+#SBATCH: --job-name=Reeves_FP_pipeline
 #SBATCH: --account=PAS3493
+#SBATCH: --mail-user=reeves404@ohio.edu
 #SBATCH: --mail-type=END,FAIL
-#SBATCH: --output=pipeline-%j.out
 #SBATCH: --time=24:00:00
 #SBATCH: --mem=16G
 #SBATCH: --cpus-per-task=4
+#SBATCH: --output=/fs/ess/PAS3493/people/reeves404/FP/sbatch_logs/%j.out
 
 # variables
 nextflow_profile="${1:-apptainer}"
@@ -37,7 +39,7 @@ setup_nextflow() {
     echo "apptainer.cacheDir = '$nextflow_dir'" > nextflow.config
 
     # configure nextflow to run jobs with slurm
-    echo "process.executor = 'slurm'" > nextflow.config
+    echo "process.executor = 'slurm'" >> nextflow.config
     
     # configure nextflow to use the specified sbatch account
     echo "process.clusterOptions = '$sbatch_account'" >> nextflow.config

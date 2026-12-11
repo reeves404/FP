@@ -6,11 +6,11 @@ the default input directory if not specified is `/fs/ess/PAS3493/people/reeves40
 the default output directory if not specified is `/fs/ess/PAS3493/people/reeves404/FP/metadata/samplesheet.tsv` (defined in *generate_samplesheet.sh*)
 
 ```bash
-bash generate_samplesheet.sh $input_dir $samplesheet
+bash scripts/generate_samplesheet.sh $input_dir $samplesheet
 ```
 or
 ```bash
-bash generate_samplesheet.sh 
+bash scripts/generate_samplesheet.sh 
 ```
 ## Step two: Run nextflow/ampliseq pipeline
 - *nextflow_profile*: nextflow profile can optionally be passed as an argument in the command line 
@@ -24,5 +24,14 @@ the default forward primer if not specified is `GTGYCAGCMGCCGCGGTAA` (defined in
 - *RV_primer*: reverse primer can optionally be passed as an argument in the command line 
 the default reverse primer if not specified is `GGACTACNVGGGTWTCTAAT` (defined in *pipeline.sh*)
 - *outdir*: output directory can optionally be passed as an argument in the command line 
-the default output directory if not specified is `/fs/ess/PAS3493/people/reeves404/FP/results` (defined in *pipeline.sh*)
+the default output directory if not specified is `/fs/ess/PAS3493/people/
+reeves404/FP/results` (defined in *pipeline.sh*)
 
+```bash
+sbatch --account=PAS3493 scripts/pipeline.sh $nextflow_profile $sbatch_account $samplesheet $FW_primer $RV_primer $outdir
+```
+or
+
+```bash
+sbatch --account=PAS3493 scripts/pipeline.sh 
+```
