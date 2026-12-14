@@ -1,0 +1,317 @@
+---
+title: "Bacterial communities in water samples"
+subtitle: "16S rRNA gene sequencing · nf-core/ampliseq · DADA2"
+format:
+  html:
+    theme: cosmo
+    embed-resources: true
+    toc: true
+    toc-title: "In this report"
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show R code"
+    code-tools: true
+    fig-width: 8.5
+    fig-height: 4.4
+    fig-dpi: 160
+    fig-retina: 2
+execute:
+  message: false
+  echo: true
+---
+
+<!-- RStudio: put this .qmd beside dada2_phyloseq.rds, then click Render.
+     If needed, run these commands ONCE in the Console, outside this document:
+     install.packages(c("ggplot2", "vegan", "knitr", "rmarkdown", "BiocManager"))
+     BiocManager::install("phyloseq")
+     Edit the sample labels in the first chunk if you receive a metadata key. -->
+
+```{=html}
+<style>
+:root {--ink:#153950;--accent:#007b75}
+body {color:#203b49; line-height:1.55}
+main {max-width:920px}
+#title-block-header {border-top:5px solid var(--accent);padding-top:1.1rem}
+h1.title,h2 {color:var(--ink);font-weight:650;letter-spacing:-.025em}
+.subtitle {color:#476571}
+h2 {margin-top:2.35rem}
+details.code-fold {font-size:.9em;color:#45677a}
+.metrics {display:grid;grid-template-columns:repeat(3,1fr);margin:1.2rem 0;gap:.6rem}
+.metrics p {border-top:2px solid #15847e;padding:.7rem;background:#edf6f5;margin:0;font-size:.9em}
+.metrics strong {display:block;color:#105557;font-size:1.65em;line-height:1.2}
+@media(max-width:550px){.metrics{grid-template-columns:1fr}.metrics strong{display:inline;margin-right:.5em}}
+.lookup {max-height:25rem;overflow:auto;font-variant-numeric:tabular-nums;font-size:.88rem}
+.lookup thead {position:sticky;top:0;background:white}
+</style>
+```
+
+```{r}
+#| label: setup
+#| message: false
+suppressPackageStartupMessages({
+  library(phyloseq)
+  library(ggplot2)
+})
+rds_path<- "results/results_fast_58370181/phyloseq/dada2_phyloseq.rds"
+# Quarto reads the file each time, even in a new R session.
+ps <- readRDS(rds_path)
+id <- sample_names(ps)
+series <- ifelse(startsWith(id, "G22KWS"), "G22",
+          ifelse(startsWith(id, "G23KWS"), "G23",
+          ifelse(startsWith(id, "RW"), "RW",
+          ifelse(startsWith(id, "PCRNeg"), "PCR negative", NA))))
+stopifnot(!anyNA(series))
+
+# Keep all samples for the depth check, but count only bacterial ASVs.
+tx <- as(tax_table(ps), "matrix")
+bacteria <- prune_taxa(tx[, "Domain"] %in% "Bacteria", ps)
+qc <- data.frame(Sample = id, Series = series,
+                 Total = as.numeric(sample_sums(ps)[id]),
+                 Reads = as.numeric(sample_sums(bacteria)[id]))
+water <- subset(qc, Series != "PCR negative" & Reads > 0)
+ps_water <- prune_samples(water$Sample, bacteria)
+ps_water <- prune_taxa(taxa_sums(ps_water) > 0, ps_water)
+
+# Put samples in rows and ASVs in columns for vegan.
+counts <- as(otu_table(ps_water), "matrix")
+if (taxa_are_rows(ps_water)) counts <- t(counts)
+counts <- counts[water$Sample, , drop = FALSE]
+tax <- as(tax_table(ps_water), "matrix")[colnames(counts), , drop = FALSE]
+stopifnot(all(rowSums(counts) == water$Reads))
+rel <- counts / rowSums(counts)
+ground <- water$Series %in% c("G22", "G23")
+
+# Common formatting for figures and summaries
+num <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+pct <- function(x) sprintf("%.1f%%", 100 * x)
+pal <- c(G22 = "#007872", G23 = "#4257A5", RW = "#C05216",
+         "PCR negative" = "#6F7784")
+theme_set(theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(),
+        panel.grid.major = element_line(colour = "#DFE9EB"),
+        axis.title = element_text(colour = "#173E54"),
+        legend.position = "bottom", legend.title = element_blank(),
+        strip.text = element_text(face = "bold", colour = "#153950")))
+```
+
+::: {.metrics}
+**`r sum(ground)`** Groundwater samples
+
+**`r sum(!ground)`** RW samples
+
+**`r num(ncol(counts))`** Bacterial ASVs
+:::
+
+The analysis covers **`r num(sum(counts))` bacterial reads** across `r nrow(water)` water samples. G22 and G23 identify two sets of groundwater samples. RW may indicate reverse osmosis, but the sample key has yet to confirm that interpretation. The plots retain the original prefixes.
+
+## Sequencing depth
+
+The original file contains `r nsamples(ps)` samples and `r num(ntaxa(ps))` amplicon sequence variants (ASVs). Each ASV represents a distinct sequence. The figures below use only ASVs assigned to the domain Bacteria. The two PCR negatives appear here and in the sample index for quality review.
+
+```{r}
+#| label: fig-depth
+#| fig-height: 3.3
+#| fig-cap: "Each dot represents one sample. Equal steps on the horizontal axis indicate tenfold changes in read count."
+#| fig-alt: "Bacterial read counts on a logarithmic scale for G22, G23, RW and the two PCR negatives."
+ggplot(qc, aes(Reads, Series, colour = Series)) +
+  geom_point(position = position_jitter(width = 0, height = 0.16, seed = 22),
+             size = 2.5, alpha = 0.78) +
+  scale_x_log10(breaks = 10^(2:5), labels = num) +
+  scale_y_discrete(limits = rev(names(pal))) +
+  scale_colour_manual(values = pal, guide = "none") +
+  labs(x = "Bacterial reads per sample (log scale)", y = NULL)
+```
+
+Groundwater samples ranged from **`r num(min(water$Reads[ground]))` to `r num(max(water$Reads[ground]))` bacterial reads**. Of these, `r sum(water$Reads[ground] < 1000)` had fewer than 1,000 reads. All remain in the analysis. The PCR negatives contained `r paste(qc$Reads[qc$Series == "PCR negative"], collapse = " and ")` bacterial reads. Some groundwater samples therefore have read counts in the same range as the controls. These samples warrant closer review before drawing biological conclusions.
+
+## Alpha diversity
+
+Shannon diversity describes how many ASVs occur within a sample and how evenly reads are distributed among them. **Observed richness** counts the ASVs with at least one read in that sample.
+
+```{r}
+#| label: fig-alpha
+#| fig-height: 3.9
+#| fig-cap: "Points show individual samples. The boxes span the middle 50% of the groundwater observations and the lines mark the medians. RW has only three observations."
+water$Shannon <- vegan::diversity(counts, index = "shannon")
+water$Observed <- rowSums(counts > 0)
+ggplot(water, aes(Series, Shannon, colour = Series)) +
+  geom_boxplot(data = water[ground, ], outlier.shape = NA, width = 0.44) +
+  geom_point(position = position_jitter(width = 0.13, height = 0, seed = 23),
+             alpha = 0.72, size = 2.4) +
+  scale_colour_manual(values = pal, guide = "none") +
+  scale_x_discrete(labels = c(G22 = "Groundwater · G22",
+                              G23 = "Groundwater · G23", RW = "RW")) +
+  labs(x = NULL, y = "Shannon diversity")
+```
+
+```{r}
+#| label: summary-table
+medians <- do.call(rbind, lapply(split(water, water$Series), function(s) {
+  data.frame(Series = s$Series[1], Samples = nrow(s),
+             Reads = num(median(s$Reads)), Richness = median(s$Observed),
+             Shannon = round(median(s$Shannon), 2))
+}))
+knitr::kable(medians, row.names = FALSE,
+             col.names = c("Series", "Samples", "Median reads",
+                           "Median ASVs", "Median Shannon"))
+```
+
+### How does depth relate to diversity?
+
+```{r}
+#| label: fig-depth-alpha
+#| fig-cap: "Shannon diversity and sequencing depth for the same water samples. The horizontal axis uses a logarithmic scale."
+rho <- cor(water$Reads, water$Shannon, method = "spearman")
+ggplot(water, aes(Reads, Shannon, colour = Series, shape = Series)) +
+  geom_point(size = 2.7, alpha = 0.82) +
+  scale_x_log10(breaks = 10^(2:5), labels = num) +
+  scale_colour_manual(values = pal) +
+  scale_shape_manual(values = c(G22 = 16, G23 = 17, RW = 15)) +
+  labs(x = "Bacterial reads per sample (log scale)", y = "Shannon diversity")
+```
+
+Samples with more reads generally had higher Shannon diversity (Spearman's ρ = **`r round(rho, 2)`**). With fewer reads, rare ASVs are easier to miss. Differences in sequencing depth could therefore contribute to the variation in diversity. These are descriptive comparisons using the original bacterial counts, without rarefaction.
+
+## Taxonomic composition
+
+```{r}
+#| label: fig-phyla
+#| fig-height: 5.2
+#| fig-cap: "Each bar represents one water sample. Within each series, samples run from lowest to highest bacterial read count. The vertical axis shows the fraction of reads assigned to each phylum."
+# Sum relative abundances by phylum, retaining blank assignments.
+phylum <- trimws(tax[, "Phylum"])
+phylum[is.na(phylum) | phylum == ""] <- "Unassigned"
+ph <- rowsum(t(rel), group = phylum)
+means <- sort(rowMeans(ph), decreasing = TRUE)
+top <- head(setdiff(names(means), "Unassigned"), 6)
+other <- setdiff(rownames(ph), c(top, "Unassigned"))
+shown <- rbind(ph[top, ], "Other phyla" = colSums(ph[other, , drop = FALSE]),
+               "Unassigned" = ph["Unassigned", ])
+stopifnot(all(abs(colSums(shown) - 1) < 1e-8))
+bars <- as.data.frame(as.table(shown), responseName = "Fraction")
+names(bars) <- c("Phylum", "Sample", "Fraction")
+bars$Series <- water$Series[match(bars$Sample, water$Sample)]
+bars$Sample <- factor(bars$Sample, levels = water$Sample[order(water$Reads)])
+ph_colours <- c("#125678", "#15A39A", "#E9A040", "#7965AA",
+                "#94C857", "#D56755", "#9AABBD", "#E1E6E9")
+
+ggplot(bars, aes(Sample, Fraction, fill = Phylum)) +
+  geom_col(width = 1, position = position_stack(reverse = TRUE)) +
+  facet_grid(. ~ Series, scales = "free_x", space = "free_x") +
+  scale_x_discrete(expand = expansion(add = 0.5)) +
+  scale_y_continuous(labels = scales::label_percent(), expand = c(0, 0)) +
+  scale_fill_manual(values = ph_colours) +
+  guides(fill = guide_legend(ncol = 3, byrow = TRUE)) +
+  labs(x = "Samples ordered by read count within each series",
+       y = "Relative abundance") +
+  theme(axis.text.x = element_blank(), panel.grid.major.x = element_blank(),
+        legend.text = element_text(size = 9))
+```
+
+**`r top[1]`** accounted for an average of **`r pct(means[top[1]])`** of bacterial reads per sample, followed by **`r top[2]`** at **`r pct(means[top[2]])`**. Each sample contributes equally to these averages. Relative abundance describes the share of reads and does not measure the number of cells in the water.
+
+## Beta diversity
+
+Principal coordinates analysis (PCoA) places samples with similar community profiles close together. The analysis uses Bray–Curtis dissimilarities calculated from the relative abundances of **all bacterial ASVs** in each sample. Switch views to see how the same points relate to sample identity, taxonomy and sequencing depth.
+
+```{r}
+#| label: ordination
+# Calculate Bray–Curtis dissimilarity between every pair of samples.
+bray <- vegan::vegdist(rel, method = "bray")
+ord <- cmdscale(bray, k = 2, eig = TRUE)
+stopifnot(identical(rownames(ord$points), water$Sample))
+water$Axis1 <- ord$points[, 1]
+water$Axis2 <- ord$points[, 2]
+water$Pseudomonadota <- ph["Pseudomonadota", water$Sample]
+share <- ord$eig[1:2] / sum(ord$eig[ord$eig > 0])
+
+base_plot <- ggplot(water, aes(Axis1, Axis2)) +
+  coord_equal() +
+  labs(x = paste0("PCoA 1 (", pct(share[1]), ")"),
+       y = paste0("PCoA 2 (", pct(share[2]), ")"))
+```
+
+::: {.panel-tabset}
+
+### Sample series
+
+```{r}
+#| label: pcoa-series
+#| fig-height: 5.4
+base_plot +
+  geom_point(aes(colour = Series, shape = Series), size = 2.8, alpha = 0.8) +
+  scale_colour_manual(values = pal) +
+  scale_shape_manual(values = c(G22 = 16, G23 = 17, RW = 15))
+```
+
+The three RW samples nearly overlap in this projection and appear as one orange square. G22 and G23 groundwater samples appear across much of the same space.
+
+### Taxonomy
+
+```{r}
+#| label: pcoa-taxonomy
+#| fig-height: 5.4
+base_plot +
+  geom_point(aes(colour = Pseudomonadota), size = 3) +
+  scale_colour_viridis_c(option = "D", end = 0.93, labels = scales::label_percent(),
+                         guide = guide_colourbar(barwidth = 13)) +
+  labs(colour = "Pseudomonadota") +
+  theme(legend.title = element_text(size = 10))
+```
+
+Color shows the proportion of each sample's bacterial reads assigned to Pseudomonadota. A sample can contain many phyla, so the color represents a percentage.
+
+### Read depth
+
+```{r}
+#| label: pcoa-depth
+#| fig-height: 5.4
+base_plot +
+  geom_point(aes(colour = Reads), size = 3) +
+  scale_colour_viridis_c(option = "C", end = 0.9, trans = "log10",
+                         breaks = 10^(2:5), labels = num,
+                         guide = guide_colourbar(barwidth = 14)) +
+  labs(colour = "Bacterial reads") +
+  theme(legend.title = element_text(size = 10))
+```
+
+Color shows the number of bacterial reads on a logarithmic scale. Groundwater samples with low read counts cluster together. That pattern could reflect limited sampling of the community, so it would be premature to interpret the cluster as a distinct water source.
+
+:::
+
+The two axes capture **`r pct(sum(share))`** of the sum of positive eigenvalues. Apparent overlap or separation in two dimensions cannot establish a statistically significant difference between water sources.
+
+## Sample index
+
+The table lists all samples, including the controls. Total reads include all domains. The diversity and phylum columns use bacterial reads only. A dash marks a measure omitted for a control.
+
+::: {.lookup}
+```{r}
+#| label: sample-index
+#| echo: false
+lookup <- qc
+j <- match(qc$Sample, water$Sample)
+lookup$ASVs <- water$Observed[j]
+lookup$Shannon <- round(water$Shannon[j], 2)
+lookup$Pseudomonadota <- ifelse(is.na(j), NA, pct(water$Pseudomonadota[j]))
+lookup <- lookup[order(lookup$Series, lookup$Reads), ]
+options(knitr.kable.NA = "–")
+knitr::kable(lookup, row.names = FALSE, format.args = list(big.mark = ","),
+             col.names = c("Sample", "Series", "Total reads", "Bacterial reads",
+                           "ASVs", "Shannon", "Pseudomonadota"))
+```
+:::
+
+## Reproducibility
+
+The input was `dada2_phyloseq.rds` from nf-core/ampliseq. Sample prefixes were interpreted using the supplied study context because the object lacked sample metadata. No minimum read count was imposed, and no ASVs were removed based on their occurrence in controls.
+
+```{r}
+#| label: session
+#| echo: false
+cat(R.version.string, "\n")
+for (pkg in c("phyloseq", "vegan", "ggplot2", "knitr", "scales")) {
+  cat(pkg, as.character(packageVersion(pkg)), "\n")
+}
+```
+

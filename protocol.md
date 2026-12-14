@@ -26,9 +26,11 @@ the default reverse primer if not specified is `GGACTACNVGGGTWTCTAAT` (defined i
 - *outdir*: output directory can optionally be passed as an argument in the command line 
 the default output directory if not specified is `/fs/ess/PAS3493/people/
 reeves404/FP/results` (defined in *pipeline.sh*)
+- *mode*: mode can optionally be passed as an argument in the command line 
+the default mode if not specified is full. (defined in *pipeline.sh*)
 
 ```bash
-sbatch --account=PAS3493 scripts/pipeline.sh $nextflow_profile $sbatch_account $samplesheet $FW_primer $RV_primer $outdir
+sbatch --account=PAS3493 scripts/pipeline.sh $nextflow_profile $sbatch_account $samplesheet $FW_primer $RV_primer $outdir $mode
 ```
 or
 

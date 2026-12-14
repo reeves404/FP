@@ -22,12 +22,12 @@ FP/
 ├── metadata
 │   └──samplesheet.tsv
 ├── results/
+├── nextflow_logs/
+├── sbatch_logs/
 ├── scripts/
-│   ├── nextflow_logs/
 │   ├── generate_samplesheet.sh
 │   ├── pipeline.sh
 ├── .gitignore
-├── main.sh
 ├── protocol.md
 └── README.md
 ```
@@ -38,10 +38,11 @@ FP/
 | `pipeline.sh` | Setup and Execute nf-core/ampliseq |
 | `samplesheet.tsv` | Displays sample id and associated reads |
 | `nextflow_logs/` | Stores nextflow generated files |
+| `sbatch_logs` | Store the sbatch output files |
 | `results/` | Stores generated analysis results |
 | `data/` | Stores input data |
 | `metadata/` | Stores sample sheet |
-| `main.sh` | Main logic flow |
+
 
 ## Workflow
 

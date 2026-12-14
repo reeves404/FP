@@ -1,60 +1,70 @@
 #!/bin/bash
+#SBATCH --job-name=Reeves_FP_fast
+#SBATCH --account=PAS3493
+#SBATCH --mail-user=reeves404@osu.edu
+#SBATCH --mail-type=END,FAIL
+#SBATCH --time=2-00:00:00
+#SBATCH --mem=16G
+#SBATCH --cpus-per-task=4
+#SBATCH --outdir=/fs/ess/PAS3493/people/reeves404/FP/sbatch_logs/fast-%j.out
+
+# Submit from the OSC terminal with: sbatch FP_fast.sh
+# Optional: sbatch FP_fast.sh tables   (skips QIIME2 if doing downstream work in R)
+# Use this analysis only if independent ASV inference and SILVA fit the project.
 set -euo pipefail
 
-#SBATCH: --job-name=Reeves_FP_pipeline
-#SBATCH: --account=PAS3493
-#SBATCH: --mail-user=reeves404@ohio.edu
-#SBATCH: --mail-type=END,FAIL
-#SBATCH: --time=24:00:00
-#SBATCH: --mem=16G
-#SBATCH: --cpus-per-task=4
-#SBATCH: --output=/fs/ess/PAS3493/people/reeves404/FP/sbatch_logs/%j.out
-
 # variables
+project='/fs/ess/PAS3493/people/reeves404/FP'
 nextflow_profile="${1:-apptainer}"
-sbatch_account="${2:---account=PAS3493}"
-samplesheet="${3:-/fs/ess/PAS3493/people/reeves404/FP/metadata/samplesheet.tsv}"
-FW_primer="${4:-GTGYCAGCMGCCGCGGTAA}"
-RV_primer="${5:-GGACTACNVGGGTWTCTAAT}"
-outdir="${6:-/fs/ess/PAS3493/people/reeves404/FP/results}"
+samplesheet="${2:-$project/metadata/samplesheet.tsv}"
+FW_primer="${3:-GTGYCAGCMGCCGCGGTAA}"
+RV_primer="${4:-GGACTACNVGGGTWTCTAAT}"
+job=${SLURM_JOB_ID:?Submit this file with sbatch}
+outdir="${5:-$project/results/results_fast_$job}"
+nextflow_dir="$project/nextflow_logs"
+mode=${6:-full}
 
-# apptainer_cache='/fs/ess/PAS3493/share/nxf-containers'
-nextflow_dir='/fs/ess/PAS3493/people/reeves404/FP/nextflow_logs'
+# Verify mode that is set
+case "$mode" in
+    full) extras=() ;;
+    tables) extras=(--skip_qiime) ;;
+    *) echo 'Expected full or tables as mode.' >&2; exit 2 ;;
+esac
 
-# function to setup nextflow
-setup_nextflow() {
-    # make directory for nextflow output and logs
-    mkdir -p $nextflow_dir
+# Verify that the samplesheet exists and is not empty
+[[ -s "$samplesheet" ]] || { echo "Missing or empty sample samplesheet: $samplesheet" >&2; exit 1; }   
 
-    # go into nextflow logs directory
-    cd $nextflow_dir
+# Load and configure nextflow
+module load nextflow/26.10.2
+cd "$nextflow_dir"
+mkdir -p "$outdir"
+config="$outdir/nextflow.config"
 
-    # load nextflow module 
-    module load nextflow/26.10.2
-
-    # create nextflow config file
-    touch nextflow.config
-
-    # add apptainer cache path to nextflow config file
-    echo "apptainer.cacheDir = '$nextflow_dir'" > nextflow.config
-
-    # configure nextflow to run jobs with slurm
-    echo "process.executor = 'slurm'" >> nextflow.config
-    
-    # configure nextflow to use the specified sbatch account
-    echo "process.clusterOptions = '$sbatch_account'" >> nextflow.config
+# Do not replace the existing nextflow.config. Keep the original Apptainer cache.
+cat > "$config" <<'CONFIG'
+apptainer.cacheDir = '/fs/ess/PAS3493/people/reeves404/FP/nextflow_logs'
+process {
+    executor = 'slurm'
+    clusterOptions = '--account=PAS3493'
+    withName: 'NFCORE_AMPLISEQ:AMPLISEQ:DADA2_DENOISING' {
+        cpus = 20
+        memory = { 40.GB * task.attempt }
+    }
 }
+CONFIG
 
-run_nextflow() {
-    # pull and run ampliseq from nextflow
-    nextflow run nf-core/ampliseq \
-    -r 3.1.0 \
-    -profile "$nextflow_profile" \
+# Run nextflow with the specified parameters
+echo "Results: $outdir"
+echo "Log: $outdir/nextflow.log"
+echo "Mode: $mode. DADA2 independent inference. Taxonomy: SILVA 144."
+nextflow -log "$outdir/nextflow.log" run nf-core/ampliseq \
+    -r 3.1.0 -profile "$nextflow_profile" -c "$config" -ansi-log false \
     --input "$samplesheet" \
     --primer_fwd "$FW_primer" \
     --primer_rev "$RV_primer" \
-    --outdir "$outdir" 
-}
+    --binned_quality '2,9,20,34' \
+    --sample_inference independent \
+    --dada_ref_taxonomy 'silva=144' \
+    --outdir "$outdir" "${extras[@]}"
 
-setup_nextflow
-run_nextflow
+echo "Nextflow finished. Check ASV counts and taxonomy in $outdir/dada2/"
