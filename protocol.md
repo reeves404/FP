@@ -46,3 +46,4 @@ sbatch --account=PAS3493 scripts/pipeline.sh
 ```bash
 quarto render Quarto_doc.qmd
 ```
+using the "live preview" vscode extension, you can visualize the quarto generated html file

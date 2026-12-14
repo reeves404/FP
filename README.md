@@ -6,6 +6,10 @@ My project will analyze paired-end 16S rRNA sequencing data from hydroponic wate
 ### Links and Documentation
 [ampliseq 3.1.0](https://nf-co.re/ampliseq/3.1.0)
 
+### Raw Data files
+sample reads / data files can be found at: `/fs/ess/PAS1548/FGG_GH_experiments/Demultiplexed_GHexp/16S/16S_Watersources`
+- _I copy these files into the `data/` directory as the default location_
+
 ## Research Objective
 
 - Characterize microbial community composition.
