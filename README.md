@@ -29,6 +29,7 @@ FP/
 │   ├── pipeline.sh
 ├── .gitignore
 ├── protocol.md
+├── Quarto_doc.qmd
 └── README.md
 ```
 
@@ -42,14 +43,24 @@ FP/
 | `results/` | Stores generated analysis results |
 | `data/` | Stores input data |
 | `metadata/` | Stores sample sheet |
-
+| `Quarto_doc.qmd` | Generates pipeline visualization|
 
 ## Workflow
 
 1. Configure pipeline.
 2. Setup Nextflow.
 3. Run ampliseq.
+4. Visualize with Quarto
 
 ## Input Data
 
 The pipeline accepts a samplesheet.tsv that is sample ids and reads.
+
+## Output Data
+
+Nextflow- summary, report, data tables, phyloseq.rmd 
+Quarto- html visualization of phyloseq.rmd data
+
+## AI usage
+
+Used AI in assisting in the creation of generate samplesheet and Quarto_doc. Both needed adjustments based off AI generated template. Used ChatGPT for both. 

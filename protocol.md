@@ -1,4 +1,5 @@
 # Protocol
+**All commands are intended to be ran from the project root**
 ## Step one: Generate sample sheet for input data
 - *input_dir*: input directory can optionally be passed as an argument in the command line 
 the default input directory if not specified is `/fs/ess/PAS3493/people/reeves404/FP/data/16S_Watersources` (defined in *generate_samplesheet.sh*)
@@ -36,4 +37,9 @@ or
 
 ```bash
 sbatch --account=PAS3493 scripts/pipeline.sh 
+```
+
+## Step three: Visualize
+```bash
+quarto render Quarto_doc.qmd
 ```
