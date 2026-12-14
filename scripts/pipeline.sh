@@ -14,15 +14,16 @@
 set -euo pipefail
 
 # variables
-project='/fs/ess/PAS3493/people/reeves404/FP'
-nextflow_profile="${1:-apptainer}"
-samplesheet="${2:-$project/metadata/samplesheet.tsv}"
-FW_primer="${3:-GTGYCAGCMGCCGCGGTAA}"
-RV_primer="${4:-GGACTACNVGGGTWTCTAAT}"
-job=${SLURM_JOB_ID:?Submit this file with sbatch}
-outdir="${5:-$project/results/results_fast_$job}"
-nextflow_dir="$project/nextflow_logs"
-mode=${6:-full}
+project='../' # Project directory (used relative path per instructions)
+nextflow_profile="${1:-apptainer}" # Nextflow profile to use (apptainer or singularity)
+samplesheet="${2:-$project/metadata/samplesheet.tsv}" # Path to the samplesheet (default: $project/metadata/samplesheet.tsv)
+FW_primer="${3:-GTGYCAGCMGCCGCGGTAA}" # Forward primer sequence (default: GTGYCAGCMGCCGCGGTAA)
+RV_primer="${4:-GGACTACNVGGGTWTCTAAT}" # Reverse primer sequence (default: GGACTACNVGGGTWTCTAAT)
+job=${SLURM_JOB_ID:?Submit this file with sbatch} 
+outdir="${5:-$project/results/results_fast_$job}" # Output directory for results (default: $project/results/results_fast_$job)
+nextflow_dir="$project/nextflow_logs" # Directory for nextflow logs (default: $project/nextflow_logs)
+mode=${6:-full} # Mode of analysis: full (default) or tables (skips QIIME2)
+apptainer_cache="${7:-$nextflow_dir}" # Apptainer cache directory (default: $nextflow_dir)
 
 # Verify mode that is set
 case "$mode" in
@@ -42,7 +43,7 @@ config="$outdir/nextflow.config"
 
 # Do not replace the existing nextflow.config. Keep the original Apptainer cache.
 cat > "$config" <<'CONFIG'
-apptainer.cacheDir = '/fs/ess/PAS3493/people/reeves404/FP/nextflow_logs'
+apptainer.cacheDir = '$apptainer_cache'
 process {
     executor = 'slurm'
     clusterOptions = '--account=PAS3493'

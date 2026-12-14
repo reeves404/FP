@@ -10,6 +10,7 @@ the default output directory if not specified is `/fs/ess/PAS3493/people/reeves4
 bash scripts/generate_samplesheet.sh $input_dir $samplesheet
 ```
 or
+- variables can be configured within `generate_samplesheet.sh` if not passing them as arguments 
 ```bash
 bash scripts/generate_samplesheet.sh 
 ```
@@ -29,12 +30,14 @@ the default output directory if not specified is `/fs/ess/PAS3493/people/
 reeves404/FP/results` (defined in *pipeline.sh*)
 - *mode*: mode can optionally be passed as an argument in the command line 
 the default mode if not specified is full. (defined in *pipeline.sh*)
+- *apptainer_cache*: apptainer cache directory can optionally be passed as an argument in the command line 
+the default cache directory if not specified is the project directory. (defined in *pipeline.sh*)
 
 ```bash
-sbatch --account=PAS3493 scripts/pipeline.sh $nextflow_profile $sbatch_account $samplesheet $FW_primer $RV_primer $outdir $mode
+sbatch --account=PAS3493 scripts/pipeline.sh $nextflow_profile $sbatch_account $samplesheet $FW_primer $RV_primer $outdir $mode $apptainer_cache
 ```
 or
-
+- variables can be configured within `pipeline.sh` if not passing them as arguments 
 ```bash
 sbatch --account=PAS3493 scripts/pipeline.sh 
 ```

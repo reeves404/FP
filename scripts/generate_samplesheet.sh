@@ -4,7 +4,7 @@ set -euo pipefail
 
 # variables
 input_dir="${1:-/fs/ess/PAS3493/people/reeves404/FP/data/16S_Watersources}"
-ss_output_dir="/fs/ess/PAS3493/people/reeves404/FP/metadata"
+ss_output_dir="../metadata"
 ss_output_filename="samplesheet.tsv"
 samplesheet="${2:-$ss_output_dir/$ss_output_filename}"
 
